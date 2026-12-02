@@ -25,7 +25,7 @@ import { updateCachedPilotProfile } from "@/lib/client/pilot-profile";
 
 import Link from "next/link";
 import Image from "next/image";
-import vbLogo from "@/assets/vb.png";
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO } from "@/lib/brand";
 import veyroLiveLogo from "@/assets/veyro-live.png";
 import maplibregl from "maplibre-gl";
 import { ArrowUpRight, Building2, CalendarDays, ClipboardList, Compass, LogOut, Menu, Moon, Plane, PlaneTakeoff, Plug, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, UserRoundCog, Users, X } from "lucide-react";
@@ -291,7 +291,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
         map.fitBounds(bounds,{padding:70,maxZoom:6});
       }else if(points.length===1)map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});
       for(const [icao,point] of Object.entries(snapshotData.airportPoints||{}) as [string,{latitude:number;longitude:number}][]){
-        const element=document.createElement("div");element.className="vb-hub-marker";element.title=icao;element.style.backgroundImage="url("+vbLogo.src+")";
+        const element=document.createElement("div");element.className="vb-hub-marker";element.title=icao;element.style.backgroundImage="url("+BRAND_LOGO+")";
         const hub=new maplibregl.Marker({element,anchor:"bottom"}).setLngLat([point.longitude,point.latitude]).addTo(map);hubMarkerRefs.current.push(hub);
       }
     });
@@ -478,19 +478,19 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     galleryFile,setGalleryFile,uploadAircraftPhoto,deleteAircraftPhoto,roleName
   };
 
-  if(auth==="checking")return <main className="auth-page"><header className="landing-header"><Link href="/" className="landing-brand" aria-label="Virtual Blue home"><Image src={vbLogo} alt="Virtual Blue" className="landing-vb-logo" priority/></Link><nav className="landing-header-veyro" aria-label="Flight deck links"><a href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer">Community</a><Image src={veyroLiveLogo} alt="Veyro Live"/></nav></header><div className="auth-card"><Image src={vbLogo} alt="Virtual Blue" className="brand-logo" priority/><h1>Preparing your flight deck</h1><p className="muted">Checking your Infinite Flight session…</p></div></main>;
+  if(auth==="checking")return <main className="auth-page"><header className="landing-header"><Link href="/" className="landing-brand" aria-label={`${BRAND_NAME} home`}><Image src={BRAND_LOGO} alt={BRAND_NAME} className="landing-vb-logo" priority/></Link><nav className="landing-header-veyro" aria-label="Flight deck links"><a href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer">Community</a><Image src={veyroLiveLogo} alt="Veyro Live"/></nav></header><div className="auth-card"><Image src={BRAND_LOGO} alt={BRAND_NAME} className="brand-logo" priority/><h1>Preparing your flight deck</h1><p className="muted">Checking your Infinite Flight session…</p></div></main>;
   if(auth==="signed-out")return <main className="landing-page">
     <div className="landing-ambient landing-ambient-a" aria-hidden="true"/>
     <div className="landing-ambient landing-ambient-b" aria-hidden="true"/>
     <header className="landing-header">
-      <Link href="/" className="landing-brand" aria-label="Virtual Blue home">
-        <Image src={vbLogo} alt="Virtual Blue" className="landing-vb-logo" priority/>
+      <Link href="/" className="landing-brand" aria-label={`${BRAND_NAME} home`}>
+        <Image src={BRAND_LOGO} alt={BRAND_NAME} className="landing-vb-logo" priority/>
       </Link>
       <div className="landing-header-veyro" aria-label="Powered by Veyro"><Image src={veyroLiveLogo} alt="Veyro" priority/></div>
     </header>
     <section className="landing-hero">
       <div className="landing-copy">
-        <div className="landing-eyebrow"><span/> VIRTUAL BLUE <b>×</b> VEYRO</div>
+        <div className="landing-eyebrow"><span/> {BRAND_NAME.toUpperCase()} <b>×</b> VEYRO</div>
         <h1><em>Feel Connected.</em></h1>
         <p className="landing-description">Your airline. Your crew. Every flight, connected.</p>
         <div className="landing-actions">
@@ -510,7 +510,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
       </div>
     </section>
     <footer className="landing-footer">
-      <span>© {new Date().getFullYear()} Virtual Blue</span>
+      <span>© {new Date().getFullYear()} {BRAND_NAME}</span>
       <span className="landing-powered"><span>Powered by</span><Image src={veyroLiveLogo} alt="Veyro" className="landing-veyro-logo"/></span>
     </footer>
   </main>;
@@ -518,7 +518,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
   return <div className="app-frame" data-theme={theme}>
     <OnboardingGate initialProfile={snapshotData.profile||null}/>
     <aside className={`sidebar ${mobileNav?"open":""}`}>
-      <div className="brand"><Image src={vbLogo} alt="Virtual Blue" className="brand-logo" priority/><span>VIRTUAL BLUE<small>FLEET OPERATIONS</small></span><button className="icon-button mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="brand"><Image src={BRAND_LOGO} alt={BRAND_NAME} className="brand-logo" priority/><span>{BRAND_NAME.toUpperCase()}<small>{BRAND_TAGLINE.toUpperCase()}</small></span><button className="icon-button mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
       <button className="user-row sidebar-account sidebar-profile-button" onClick={()=>setProfileOpen(true)}><div className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</div><span><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):organization?roleName(organization.role):"Member"}</small></span><UserRoundCog size={16}/></button>
       <div className="sidebar-section">
         <p className="nav-caption">PILOT</p>
@@ -537,11 +537,11 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     {mobileNav&&<button className="mobile-scrim" onClick={()=>setMobileNav(false)} aria-label="Close navigation"/>}
     <main className="main-area">
       <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={()=>setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button><a className="topbar-brand-button" href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer" aria-label="Visit Veyro on the Infinite Flight Community" title="Veyro · Infinite Flight Community"><Image src={veyroLiveLogo} alt="Veyro Live" priority/></a></div><div className="topbar-actions"><button className="icon-button" onClick={()=>void refresh(true)} aria-label="Refresh Infinite Flight data" title="Refresh"><RefreshCw size={16}/></button><button className={`theme-switch ${theme}`} onClick={()=>setTheme(theme==="light"?"dark":"light")} aria-label={`Switch to ${theme==="light"?"dark":"light"} theme`} aria-pressed={theme==="dark"} title={`Switch to ${theme==="light"?"dark":"light"} theme`}><span className="theme-switch-copy"><span className="theme-switch-icon">{theme==="light"?<Sun size={15}/>:<Moon size={15}/>}</span></span><span className="theme-switch-track" aria-hidden="true"><span className="theme-switch-thumb"/></span></button></div></header>
-      {profileOpen&&<><button className="profile-popover-backdrop" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}/><div className="profile-popover"><button className="profile-popover-close" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}><X size={16}/></button><div className="profile-popover-head"><span className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</span><div><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):"Virtual Blue member"}</small></div></div><form className="profile-link-form" onSubmit={saveDiscordProfile}><label>Discord User ID<input required inputMode="numeric" pattern="[0-9]{17,20}" value={discordUserId} onChange={event=>setDiscordUserId(event.target.value)} placeholder="17–20 digit Discord ID"/></label><label>Discord username<input value={discordUsername} onChange={event=>setDiscordUsername(event.target.value)} placeholder="@username"/></label><button className="primary-button" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save Discord account"}</button>{profileNotice&&<small className="profile-inline-notice">{profileNotice}</small>}</form><button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button></div></>}
+      {profileOpen&&<><button className="profile-popover-backdrop" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}/><div className="profile-popover"><button className="profile-popover-close" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}><X size={16}/></button><div className="profile-popover-head"><span className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</span><div><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):`${BRAND_NAME} member`}</small></div></div><form className="profile-link-form" onSubmit={saveDiscordProfile}><label>Discord User ID<input required inputMode="numeric" pattern="[0-9]{17,20}" value={discordUserId} onChange={event=>setDiscordUserId(event.target.value)} placeholder="17–20 digit Discord ID"/></label><label>Discord username<input value={discordUsername} onChange={event=>setDiscordUsername(event.target.value)} placeholder="@username"/></label><button className="primary-button" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save Discord account"}</button>{profileNotice&&<small className="profile-inline-notice">{profileNotice}</small>}</form><button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button></div></>}
       <div className="content">
-        <div className="page-heading"><div><p className="eyebrow">VIRTUAL BLUE · INFINITE FLIGHT LIVE</p><h1>{active==="Admin Schedules"?"Schedules":active==="Edit Schedules"?"Edit Schedules":active}</h1><p className="muted">{active==="Home"?"Your Virtual Blue operations overview and live fleet picture.":active==="Schedules"?"Explore published Virtual Blue schedules and available crew positions.":active==="My Flights"?"Your flight activity, crew assignments and booked upcoming legs.":active==="Organisation Dock"?"Your organisation profile, airline information and operational reference.":active==="Admin Schedules"?"Publish schedules and operate schedule automations.":active==="Edit Schedules"?"Advanced editing, flight plans, crew assignments and aircraft schedule sequencing.":active==="Integrations"?"Configure Discord connections, channels and automated operational messages.":active==="Applications"?"Review pilot applications and approve eligible Infinite Flight usernames.":active==="User Management"?"Manage approved app accounts and the wider organisation pilot directory.":active==="Crew Management"?"Manage live crew assignments, pilot membership and booking requests.":active==="Pilot Profiles"?"Review your pilot record, flight assignments and crew activity.":active==="Fleet Management"?"Maintain aircraft availability, maintenance history and internal notes.":active==="Feature Selection"?"Enable or disable optional premium organisation features.":"Aircraft flight history."}</p></div><div className="heading-actions"><span className="date-chip"><CalendarDays size={15}/>{new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date())}</span></div></div>
+        <div className="page-heading"><div><p className="eyebrow">{BRAND_NAME.toUpperCase()} · INFINITE FLIGHT LIVE</p><h1>{active==="Admin Schedules"?"Schedules":active==="Edit Schedules"?"Edit Schedules":active}</h1><p className="muted">{active==="Home"?"Your {BRAND_NAME} operations overview and live fleet picture.":active==="Schedules"?"Explore published {BRAND_NAME} schedules and available crew positions.":active==="My Flights"?"Your flight activity, crew assignments and booked upcoming legs.":active==="Organisation Dock"?"Your organisation profile, airline information and operational reference.":active==="Admin Schedules"?"Publish schedules and operate schedule automations.":active==="Edit Schedules"?"Advanced editing, flight plans, crew assignments and aircraft schedule sequencing.":active==="Integrations"?"Configure Discord connections, channels and automated operational messages.":active==="Applications"?"Review pilot applications and approve eligible Infinite Flight usernames.":active==="User Management"?"Manage approved app accounts and the wider organisation pilot directory.":active==="Crew Management"?"Manage live crew assignments, pilot membership and booking requests.":active==="Pilot Profiles"?"Review your pilot record, flight assignments and crew activity.":active==="Fleet Management"?"Maintain aircraft availability, maintenance history and internal notes.":active==="Feature Selection"?"Enable or disable optional premium organisation features.":"Aircraft flight history."}</p></div><div className="heading-actions"><span className="date-chip"><CalendarDays size={15}/>{new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date())}</span></div></div>
         {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}
-        {!organization&&<section className="section-card"><div className="empty-state"><span className="empty-icon"><Compass size={20}/></span><b>Virtual Blue workspace unavailable</b><p>This Infinite Flight account could not access the configured Virtual Blue organisation. Confirm that your account is a member and has the required API permissions, then try again.</p><button className="outline-button" onClick={()=>void loadOrganization()} disabled={busy}>{busy?"Connecting…":"Retry connection"}</button></div></section>}
+        {!organization&&<section className="section-card"><div className="empty-state"><span className="empty-icon"><Compass size={20}/></span><b>{BRAND_NAME} workspace unavailable</b><p>This Infinite Flight account could not access the configured {BRAND_NAME} organisation. Confirm that your account is a member and has the required API permissions, then try again.</p><button className="outline-button" onClick={()=>void loadOrganization()} disabled={busy}>{busy?"Connecting…":"Retry connection"}</button></div></section>}
         {organization&&<WorkspaceProvider value={workspaceValue}>
           {active==="Home"&&<HomePage/>}
           {active==="Schedules"&&<SchedulesPage/>}
@@ -558,7 +558,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
           {active==="Pilot Profiles"&&<PilotProfilesPage/>}
           {active==="Fleet Management"&&<FleetManagementPage/>}
         </WorkspaceProvider>}
-        <footer className="footer"><span>© {new Date().getFullYear()} Virtual Blue</span><span className="dashboard-powered"><span>Powered by</span><Image src={veyroLiveLogo} alt="Veyro" className="dashboard-veyro-logo"/></span><span>Infinite Flight Public API v3 · Live data</span></footer>
+        <footer className="footer"><span>© {new Date().getFullYear()} {BRAND_NAME}</span><span className="dashboard-powered"><span>Powered by</span><Image src={veyroLiveLogo} alt="Veyro" className="dashboard-veyro-logo"/></span><span>Infinite Flight Public API v3 · Live data</span></footer>
       </div>
     </main>
   </div>;

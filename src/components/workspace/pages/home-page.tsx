@@ -7,6 +7,7 @@ import { Plane, CalendarDays, Users, RadioTower, X, ArrowRight, Clock3, Gauge, N
 import { Stat } from "@/components/workspace/shared-ui";
 import { useWorkspace } from "../workspace-context";
 import { aircraftImages } from "@/lib/aircraft-images.generated";
+import { BRAND_NAME } from "@/lib/brand";
 
 type AircraftStatusInput={visibility:number};
 type PositionStatusInput={state:number;updatedAt?:string};
@@ -43,9 +44,9 @@ export function HomePage(){
    <Stat label="Active legs" value={liveSchedules.length} icon={<RadioTower/>} note="Operational legs"/>
   </div>
   <section className="section-card fleet-map-card home-map-card">
-   <div className="section-head"><div><p className="eyebrow">VIRTUAL BLUE · LIVE OPERATIONS</p><h2>Live fleet map</h2><p>Aircraft positions refresh every 90 seconds.</p></div><span className="count-pill">{Object.keys(positions).length} live positions</span></div>
+   <div className="section-head"><div><p className="eyebrow">{BRAND_NAME.toUpperCase()} · LIVE OPERATIONS</p><h2>Live fleet map</h2><p>Aircraft positions refresh every 90 seconds.</p></div><span className="count-pill">{Object.keys(positions).length} live positions</span></div>
    <div className="map-legend"><span><i className="legend-flight"/>In flight</span><span><i className="legend-ground"/>On ground</span><span><i className="legend-stopped"/>Stopped</span><span><i className="legend-inactive"/>Inactive 12h+</span><span><i className="legend-hangared"/>Hangared</span></div>
-   <div ref={mapContainer} className="fleet-map" aria-label="Virtual Blue live aircraft map"/>
+   <div ref={mapContainer} className="fleet-map" aria-label={`${BRAND_NAME} live aircraft map`}/>
 
   </section>
   </div>
