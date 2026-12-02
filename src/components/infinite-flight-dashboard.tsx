@@ -25,7 +25,7 @@ import { updateCachedPilotProfile } from "@/lib/client/pilot-profile";
 
 import Link from "next/link";
 import Image from "next/image";
-import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO_URL_URL } from "@/lib/brand";
 import veyroLiveLogo from "@/assets/veyro-live.png";
 import maplibregl from "maplibre-gl";
 import { ArrowUpRight, Building2, CalendarDays, ClipboardList, Compass, LogOut, Menu, Moon, Plane, PlaneTakeoff, Plug, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, UserRoundCog, Users, X } from "lucide-react";
@@ -291,7 +291,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
         map.fitBounds(bounds,{padding:70,maxZoom:6});
       }else if(points.length===1)map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});
       for(const [icao,point] of Object.entries(snapshotData.airportPoints||{}) as [string,{latitude:number;longitude:number}][]){
-        const element=document.createElement("div");element.className="vb-hub-marker";element.title=icao;element.style.backgroundImage="url("+BRAND_LOGO+")";
+        const element=document.createElement("div");element.className="vb-hub-marker";element.title=icao;element.style.backgroundImage="url("+BRAND_LOGO_URL+")";
         const hub=new maplibregl.Marker({element,anchor:"bottom"}).setLngLat([point.longitude,point.latitude]).addTo(map);hubMarkerRefs.current.push(hub);
       }
     });
@@ -478,13 +478,13 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     galleryFile,setGalleryFile,uploadAircraftPhoto,deleteAircraftPhoto,roleName
   };
 
-  if(auth==="checking")return <main className="auth-page"><header className="landing-header"><Link href="/" className="landing-brand" aria-label={`${BRAND_NAME} home`}><Image src={BRAND_LOGO} alt={BRAND_NAME} className="landing-vb-logo" priority/></Link><nav className="landing-header-veyro" aria-label="Flight deck links"><a href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer">Community</a><Image src={veyroLiveLogo} alt="Veyro Live"/></nav></header><div className="auth-card"><Image src={BRAND_LOGO} alt={BRAND_NAME} className="brand-logo" priority/><h1>Preparing your flight deck</h1><p className="muted">Checking your Infinite Flight session…</p></div></main>;
+  if(auth==="checking")return <main className="auth-page"><header className="landing-header"><Link href="/" className="landing-brand" aria-label={`${BRAND_NAME} home`}><Image src={BRAND_LOGO_URL} alt={BRAND_NAME} className="landing-vb-logo" priority/></Link><nav className="landing-header-veyro" aria-label="Flight deck links"><a href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer">Community</a><Image src={veyroLiveLogo} alt="Veyro Live"/></nav></header><div className="auth-card"><Image src={BRAND_LOGO_URL} alt={BRAND_NAME} className="brand-logo" priority/><h1>Preparing your flight deck</h1><p className="muted">Checking your Infinite Flight session…</p></div></main>;
   if(auth==="signed-out")return <main className="landing-page">
     <div className="landing-ambient landing-ambient-a" aria-hidden="true"/>
     <div className="landing-ambient landing-ambient-b" aria-hidden="true"/>
     <header className="landing-header">
       <Link href="/" className="landing-brand" aria-label={`${BRAND_NAME} home`}>
-        <Image src={BRAND_LOGO} alt={BRAND_NAME} className="landing-vb-logo" priority/>
+        <Image src={BRAND_LOGO_URL} alt={BRAND_NAME} className="landing-vb-logo" priority/>
       </Link>
       <div className="landing-header-veyro" aria-label="Powered by Veyro"><Image src={veyroLiveLogo} alt="Veyro" priority/></div>
     </header>
@@ -518,7 +518,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
   return <div className="app-frame" data-theme={theme}>
     <OnboardingGate initialProfile={snapshotData.profile||null}/>
     <aside className={`sidebar ${mobileNav?"open":""}`}>
-      <div className="brand"><Image src={BRAND_LOGO} alt={BRAND_NAME} className="brand-logo" priority/><span>{BRAND_NAME.toUpperCase()}<small>{BRAND_TAGLINE.toUpperCase()}</small></span><button className="icon-button mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
+      <div className="brand"><Image src={BRAND_LOGO_URL} alt={BRAND_NAME} className="brand-logo" priority/><span>{BRAND_NAME.toUpperCase()}<small>{BRAND_TAGLINE.toUpperCase()}</small></span><button className="icon-button mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
       <button className="user-row sidebar-account sidebar-profile-button" onClick={()=>setProfileOpen(true)}><div className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</div><span><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):organization?roleName(organization.role):"Member"}</small></span><UserRoundCog size={16}/></button>
       <div className="sidebar-section">
         <p className="nav-caption">PILOT</p>
