@@ -9,7 +9,7 @@ This repository is the reusable platform baseline. It intentionally has **no ten
 1. Create a branch from `main` for the airline/organisation.
 2. Create a separate Vercel project connected to that branch.
 3. Create a new Neon project (or an isolated Neon branch) for that deployment.
-4. Run the SQL migrations in `drizzle/` against its database, in order.
+4. Create/use a PostgreSQL database named `livedock` in that Neon project, then run the SQL migrations in `drizzle/` against it, in order.
 5. Add the environment variables below to the Vercel project.
 6. Add the organisation's logo at `public/brand/logo.png` and set `NEXT_PUBLIC_BRAND_LOGO=/brand/logo.png`. If unset, the bundled Virtual Blue logo is used.
 7. Set the brand name/tagline and the organisation's Infinite Flight organisation ID. Deploy.
