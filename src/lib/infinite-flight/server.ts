@@ -6,7 +6,7 @@ import {
   type IFSession
 } from "@/lib/infinite-flight/session";
 
-export const ORGANIZATION_ID = "d50dcc80-8dac-4608-970c-61d6a4739488";
+export const ORGANIZATION_ID = process.env.INFINITE_FLIGHT_ORGANIZATION_ID?.trim() || "";
 
 const rateLimits = new Map<string, { isPro: boolean; remaining: number; updatedAt: number }>();
 const ifGetCache = new Map<string, { value: unknown; expiresAt: number }>();
@@ -16,6 +16,7 @@ type IFRequestWindow = { startedAt: number; count: number; isPro: boolean };
 const ifRequestWindows = new Map<string, IFRequestWindow>();
 
 export function takeIFRequestSlot(session: IFSession) {
+  if (!ORGANIZATION_ID) throw new Error("INFINITE_FLIGHT_ORGANIZATION_ID is not configured.");
   const now = Date.now();
   const key = session.accessToken;
   const cooldownUntil = ifRateLimitCooldown.get(key) || 0;

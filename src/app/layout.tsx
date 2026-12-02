@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+const brandName = process.env.NEXT_PUBLIC_BRAND_NAME || "Virtual Blue";
+const brandTagline = process.env.NEXT_PUBLIC_BRAND_TAGLINE || "Fleet Operations";
+
 export const metadata: Metadata = {
-  title: { default: "Virtual Blue | Fleet Operations", template: "%s | Virtual Blue" },
-  description: "Virtual Blue fleet operations, schedules and pilot flight bag.",
-  applicationName: "Virtual Blue"
+  title: { default: `${brandName} | ${brandTagline}`, template: `%s | ${brandName}` },
+  description: `${brandName} ${brandTagline.toLowerCase()}, schedules and pilot flight bag.`,
+  applicationName: brandName
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
