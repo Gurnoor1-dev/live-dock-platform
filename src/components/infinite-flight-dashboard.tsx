@@ -253,7 +253,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
       setAuth("signed-in");
     }catch(e){
       setAuth("signed-in");
-      setError(e instanceof Error?e.message:"Unable to refresh the Virtual Blue workspace.");
+      setError(e instanceof Error?e.message:`Unable to refresh the ${BRAND_NAME} workspace.`);
       if(sharedSnapshotData){setOrganization(sharedSnapshotData.organization||null);setAircraft(sharedSnapshotData.aircraft||[]);setMembers(sharedSnapshotData.members||[]);setSchedules(sharedSnapshotData.schedules||[]);setAircraftTypes(sharedSnapshotData.aircraftTypes||[]);setPositions(sharedSnapshotData.positions||{});setGallery(sharedSnapshotData.gallery||null);setSnapshotData(sharedSnapshotData);}
       else{setOrganization(null);setAircraft([]);setMembers([]);setSchedules([]);}
     }finally{setBusy(false);}

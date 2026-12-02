@@ -54,7 +54,7 @@ export async function GET(request:Request){
   const initialQuota=getIFRateLimit(session);
   const organization=initialQuota.isPro
    ? await ifFetch<Record<string,unknown>>("/live/organizations/"+ORGANIZATION_ID,session)
-   : {id:ORGANIZATION_ID,name:"Virtual Blue",role:members.find(m=>m.userId===identity.id)?.role??0,description:null,worldType:0,operationType:0};
+   : {id:ORGANIZATION_ID,name:BRAND_NAME,role:members.find(m=>m.userId===identity.id)?.role??0,description:null,worldType:0,operationType:0};
   const quota=getIFRateLimit(session);
   const baseSlots=initialQuota.isPro?4:3;
   const additionalBudget=quota.isPro?Math.max(0,Math.min(14,quota.remaining-1)):Math.max(0,Math.min(1,quota.remaining-1));
