@@ -26,6 +26,7 @@ No source-code edits should be required for the normal white-label setup. Each d
 - `ADMIN_CREDENTIALS_SECRET` — separate unique random encryption secret for admin/operator credentials.
 
 Optional integrations:
+- `BLOB_READ_WRITE_TOKEN` — Vercel Blob read/write token (needed for aircraft gallery uploads and stored gallery metadata).
 - `SIMBRIEF_API_KEY`
 - `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`
 - `CRON_SECRET`, `NEON_CRON_SECRET`
