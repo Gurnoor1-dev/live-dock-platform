@@ -38,7 +38,7 @@ export function HomePage(){
  return <>{active==="Home"&&<div className={selectedAircraft?"home-dashboard-layout has-selected-aircraft":"home-dashboard-layout"}>
   <div className="home-dashboard-main">
   <div className="stat-grid unified-stats home-stats">
-   <Stat label="Fleet aircraft" value={aircraft.length} icon={<Plane/>} note="Organisation fleet"/>
+   <Stat label="Fleet aircraft" value={aircraft.length} icon={<Plane/>} note={`${BRAND_NAME} fleet`}/>
    <Stat label="Live schedules" value={schedules.length} icon={<CalendarDays/>} note="Published schedules"/>
    <Stat label="Organisation members" value={members.length} icon={<Users/>} note="Current membership"/>
    <Stat label="Active legs" value={liveSchedules.length} icon={<RadioTower/>} note="Operational legs"/>
