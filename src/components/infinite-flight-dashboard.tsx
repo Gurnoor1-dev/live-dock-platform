@@ -25,7 +25,7 @@ import { updateCachedPilotProfile } from "@/lib/client/pilot-profile";
 
 import Link from "next/link";
 import Image from "next/image";
-import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO_URL_URL } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO_URL } from "@/lib/brand";
 import veyroLiveLogo from "@/assets/veyro-live.png";
 import maplibregl from "maplibre-gl";
 import { ArrowUpRight, Building2, CalendarDays, ClipboardList, Compass, LogOut, Menu, Moon, Plane, PlaneTakeoff, Plug, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, UserRoundCog, Users, X } from "lucide-react";
