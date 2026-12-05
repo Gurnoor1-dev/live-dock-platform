@@ -1231,3 +1231,94 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:560px){.management-form-grid{grid-template-columns:1fr}.management-row{align-items:flex-start;flex-wrap:wrap}.management-row .status-pill,.management-row .row-action{margin-left:45px}.pilot-profile-hero{align-items:flex-start;padding:16px}.pilot-profile-avatar{width:48px;height:48px;flex-basis:48px}.pilot-profile-identity h2{font-size:18px}.fleet-management-list{grid-template-columns:1fr}.management-row time{margin-left:45px}}
 
 .crew-request-actions{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}.crew-request-actions .row-action{font-size:9px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}.crew-request-actions .row-action.danger{color:var(--red)}
+
+
+/* Virtual Blue Fleet home refresh */
+.app-frame[data-theme=dark]{--bg:#000;--surface:#000;--surface-2:#090909;--line:#202020;--ink:#f5f5f5;--muted:#a1a1aa;--blue:#f4f4f5;--blue-dark:#d4d4d8;--blue-soft:#171717;--green-soft:#09251a;--amber-soft:#2b210c;--red:#ff8585;--shadow:0 8px 30px rgba(0,0,0,.32)}
+.app-frame .mobile-menu{display:grid}
+.app-frame.sidebar-collapsed .sidebar{transform:translateX(-100%)}
+.app-frame.sidebar-collapsed .main-area{margin-left:0}
+.topbar{height:60px;padding:0 28px}
+.topbar-left{gap:12px}
+.topbar-actions{gap:10px}
+.topbar-brand-button{min-width:0;height:36px}
+.topbar-brand-button img{max-width:145px;max-height:31px}
+.theme-select{height:31px;min-width:82px;padding:0 24px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:10px;outline:none}
+.profile-nav-button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.profile-nav-button:hover{background:var(--surface-2);border-color:var(--muted)}
+.fleet-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 24px;padding:4px 1px}
+.fleet-welcome .eyebrow{margin-bottom:8px}
+.fleet-welcome h1{font:800 clamp(27px,3vw,36px) Manrope,sans-serif;letter-spacing:-1.3px;margin:0;color:var(--ink)}
+.fleet-updated{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px;margin:9px 0 0}
+.fleet-updated span{color:var(--ink);font-weight:700}
+.fleet-updated i{width:3px;height:3px;border-radius:50%;background:var(--muted)}
+.all-schedules-button{height:35px}
+.fleet-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:15px}
+.fleet-stat-card{position:relative;min-width:0;min-height:130px;text-align:left;padding:17px 18px 16px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;transition:background .16s ease}
+.fleet-stat-card:last-child{border-right:0}
+.fleet-stat-card:hover{background:var(--surface-2)}
+.fleet-stat-card.selected{background:var(--surface-2)}
+.fleet-stat-card.selected:after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--ink);border-radius:2px}
+.fleet-stat-label{font-size:11px;font-weight:600;color:var(--muted)}
+.fleet-stat-card strong{font:800 29px Manrope,sans-serif;letter-spacing:-1px;margin:12px 0 5px}
+.fleet-stat-card small{font-size:9px;line-height:1.5;color:var(--muted)}
+.fleet-status-bar{height:8px;display:flex;overflow:hidden;border-radius:99px;background:var(--surface-2);margin:0 1px 10px}
+.fleet-status-segment{height:100%;min-width:0;transition:width .25s ease}
+.fleet-status-segment.flight{background:#25b96b}
+.fleet-status-segment.stopped{background:#8b5cf6}
+.fleet-status-segment.ground{background:#3b82f6}
+.fleet-status-summary{display:flex;gap:20px;flex-wrap:wrap;margin:0 1px 22px;color:var(--muted);font-size:10px}
+.fleet-status-summary span{display:inline-flex;align-items:center;gap:6px}
+.fleet-status-summary i,.map-filter-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.fleet-status-summary b{color:var(--ink);margin-left:2px}
+.map-filter-legend{gap:7px 16px;margin:-3px 0 13px}
+.map-filter-legend button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);padding:5px 2px;font-size:10px;border-bottom:2px solid transparent}
+.map-filter-legend button.active{color:var(--ink);border-bottom-color:var(--ink)}
+.map-filter-legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;padding:5px 2px}
+.legend-flight{background:#25b96b!important}.legend-ground{background:#3b82f6!important}.legend-stopped{background:#8b5cf6!important}.legend-hub{background:#d4a94f!important}
+.home-map-card{padding:17px}
+.home-map-card .section-head{margin-bottom:13px}
+.home-map-card .section-head h2{font-size:13px}
+.home-map-card .fleet-map{height:min(66vh,650px);min-height:440px}
+.aircraft-popup-backdrop{position:fixed;inset:0;z-index:79;border:0;background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
+.map-aircraft-popup{position:fixed;z-index:80;left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(650px,calc(100vw - 34px));max-height:calc(100dvh - 34px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:20px;box-shadow:0 25px 90px rgba(0,0,0,.48);animation:aircraft-popup-in .2s ease-out}
+.aircraft-popup-grabber{display:none}
+.aircraft-popup-close{width:34px;height:34px;border-radius:9px!important}
+.profile-page{display:grid;gap:16px;max-width:760px}
+.profile-hero-card{display:flex;align-items:center;gap:16px;padding:22px}
+.profile-avatar-large{width:58px;height:58px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);color:var(--ink)}
+.profile-hero-card h2{font:800 22px Manrope,sans-serif;letter-spacing:-.5px;margin:0 0 5px}
+.profile-hero-card p:not(.eyebrow){font-size:11px;color:var(--muted);margin:0}
+.profile-settings-card,.profile-account-card{padding:20px}
+.profile-page-form{display:grid;gap:13px;max-width:460px}
+.profile-page-form label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
+.profile-page-form input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);padding:0 11px;outline-color:var(--ink);font-size:11px}
+.profile-page-form .primary-button{justify-self:start}
+.profile-account-card{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.profile-account-card h2{font:700 13px Manrope,sans-serif;margin:0 0 5px}
+.profile-account-card p{font-size:11px;margin:0 0 4px}
+.profile-account-card small{font-size:9px;color:var(--muted)}
+@media(max-width:850px){.fleet-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fleet-stat-card:nth-child(2){border-right:0}.fleet-stat-card:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:720px){
+ .topbar{height:57px;padding:0 13px}
+ .topbar-left,.topbar-actions{gap:7px}
+ .topbar-brand-button img{max-width:112px;max-height:28px}
+ .theme-select{min-width:73px;height:30px;font-size:9px}
+ .profile-nav-button{width:32px;height:32px}
+ .fleet-welcome{align-items:flex-start;flex-direction:column;margin-bottom:19px}
+ .fleet-welcome h1{font-size:27px}
+ .fleet-welcome .all-schedules-button{align-self:flex-start}
+ .fleet-stat-card{min-height:118px;padding:14px 13px}
+ .fleet-stat-card strong{font-size:25px;margin:10px 0 4px}
+ .fleet-stat-card.selected:after{left:13px;right:13px}
+ .fleet-status-summary{gap:11px}
+ .home-map-card{padding:13px}
+ .home-map-card .fleet-map{min-height:480px;height:62vh}
+ .map-aircraft-popup{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);padding:16px;border-radius:15px}
+ .aircraft-popup-photo{height:175px}
+ .profile-account-card{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.fleet-stat-card,.fleet-status-segment{transition:none}}
+
+@keyframes aircraft-popup-modal-in{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.map-aircraft-popup{animation:aircraft-popup-modal-in .2s ease-out}

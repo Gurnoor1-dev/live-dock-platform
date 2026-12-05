@@ -19,16 +19,16 @@ import { FeatureSelectionPage } from "@/components/workspace/pages/feature-selec
 import { CrewManagementPage } from "@/components/workspace/pages/crew-management-page";
 import { PilotProfilesPage } from "@/components/workspace/pages/pilot-profiles-page";
 import { FleetManagementPage } from "@/components/workspace/pages/fleet-management-page";
+import { ProfilePage } from "@/components/workspace/pages/profile-page";
 import { WorkspaceProvider } from "@/components/workspace/workspace-context";
 import { OnboardingGate } from "@/components/workspace/onboarding-gate";
-import { updateCachedPilotProfile } from "@/lib/client/pilot-profile";
 
 import Link from "next/link";
 import Image from "next/image";
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_LOGO_URL } from "@/lib/brand";
 import veyroLiveLogo from "@/assets/veyro-live.png";
 import maplibregl from "maplibre-gl";
-import { ArrowUpRight, Building2, CalendarDays, ClipboardList, Compass, LogOut, Menu, Moon, Plane, PlaneTakeoff, Plug, RefreshCw, ShieldCheck, SlidersHorizontal, Sun, UserRoundCog, Users, X } from "lucide-react";
+import { ArrowUpRight, Building2, CalendarDays, ClipboardList, Compass, Menu, Plane, PlaneTakeoff, Plug, ShieldCheck, SlidersHorizontal, UserRound, UserRoundCog, Users, X } from "lucide-react";
 
 type Organization={id:string;name:string;role:number;description?:string|null;worldType:number;operationType:number};
 type Aircraft={id:string;aircraftId:string;organizationId:string;registration:string;status:number;visibility:number;fleetPriority:number|null;fleetRank:number;isFleetActiveSlot:boolean};
@@ -37,7 +37,7 @@ type Crew={userId:string;username:string|null;role:number};
 type Schedule={id:string;status:number;callsign:string;organizationId:string;aircraftId:string;flightType:number;originIcao:string;destinationIcao:string;isTimeless:boolean;scheduledDepartureUtc:string;scheduledArrivalUtc:string;briefing:string|null;flightPlan:string|null;crew:Crew[];sequence:number};
 type FlightHistoryCrewMember={username?:string|null;userId?:string};
 type FlightHistoryRecord={id?:string;callsign?:string;actualDepartureUtc?:string;actualArrivalUtc?:string;originIcao?:string;destinationIcao?:string;flightTimeMinutes?:number;crew?:FlightHistoryCrewMember[]};
-type Tab="Home"|"Schedules"|"My Flights"|"Organisation Dock"|"Admin Schedules"|"Edit Schedules"|"Integrations"|"Applications"|"User Management"|"Feature Selection"|"History"|"Crew Management"|"Pilot Profiles"|"Fleet Management";
+type Tab="Home"|"Schedules"|"My Flights"|"Organisation Dock"|"Admin Schedules"|"Edit Schedules"|"Integrations"|"Applications"|"User Management"|"Feature Selection"|"History"|"Crew Management"|"Pilot Profiles"|"Fleet Management"|"Profile";
 type Position={id:string;state:number;isOnGround:boolean;latitude:number;longitude:number;altitude:number;heading:number;speed:number;verticalSpeed:number;lastPilotId?:string;lastPilotUsername?:string;updatedAt:string;airportIcao?:string;airportName?:string};
 type AircraftType={id:string;name:string};
 type AirportRecord={icao?:string;icaoCode?:string;code?:string;name?:string;latitude?:number;longitude?:number;location?:{latitude?:number;longitude?:number}};
@@ -56,7 +56,6 @@ let sharedWorkspaceSnapshot:WorkspaceSnapshot|null=null;
 let sharedSnapshotData:UnifiedSnapshot|null=null;
 let sharedAuthState:"unknown"|"signed-out"|"signed-in"="unknown";
 let sharedAuthCheckedAt=0;
-let sharedProfile:{username?:string;role?:number;discordUserId?:string;discordUsername?:string}|null=null;
 const sharedPositions:Record<string,Position>={};
 const sharedAircraftTypes:AircraftType[]=[];
 const sharedGallery:GalleryManifest|null=null;
@@ -76,7 +75,8 @@ const PAGE_ROUTES:Record<Tab,string>={
   "History":"/history",
   "Crew Management":"/admin/crew",
   "Pilot Profiles":"/pilots",
-  "Fleet Management":"/admin/fleet"
+  "Fleet Management":"/admin/fleet",
+  "Profile":"/profile"
 };
 
 async function api(path:string,init:RequestInit={}) {
@@ -94,6 +94,7 @@ function statusName(status:number){return ({0:"Status unavailable",1:"Scheduled"
 function dateTime(value:string|undefined,timeless=false){return timeless?"Timeless":value?.startsWith("0001-")?"—":value?new Date(value).toLocaleString():"—";}
 function aircraftCategory(code:string){const value=code.toUpperCase();if(/(A33|A34|A35|A38|B74|B76|B77|B78|B79|777|787|330|340|350|380|747|767|MD1|DC1)/.test(value))return "Wide-body";if(/(A19|A20|A21|B70|B71|B72|B73|B75|737|319|320|321|220|E17|E19|CRJ)/.test(value))return "Narrow-body";if(/(C17|C13|C30|C5|AN2|AN7|DH8)/.test(value))return "Regional / cargo";return "Unknown";}
 function haversineKm(a:{latitude:number;longitude:number},b:{latitude:number;longitude:number}){const rad=(n:number)=>n*Math.PI/180;const dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude);const value=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(value),Math.sqrt(1-value));}
+const JETBLUE_HUBS=[{icao:"KJFK",name:"New York",latitude:40.6413,longitude:-73.7781},{icao:"KBOS",name:"Boston",latitude:42.3656,longitude:-71.0096},{icao:"KFLL",name:"Fort Lauderdale",latitude:26.0726,longitude:-80.1527},{icao:"KMCO",name:"Orlando",latitude:28.4312,longitude:-81.3081},{icao:"KLAX",name:"Los Angeles",latitude:33.9416,longitude:-118.4085},{icao:"TJSJ",name:"San Juan",latitude:18.4394,longitude:-66.0018}];
 
 export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}={}){
   const router=useRouter();
@@ -105,16 +106,12 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
   const [members,setMembers]=useState<Member[]>(sharedWorkspaceSnapshot?.members??[]);
   const [schedules,setSchedules]=useState<Schedule[]>(sharedWorkspaceSnapshot?.schedules??[]);
   const [active,setActive]=useState<Tab>(initialPage);
-  const [theme,setTheme]=useState<"light"|"dark">("light");
+  const [theme,setTheme]=useState<"system"|"light"|"dark">("system");
+  const [systemDark,setSystemDark]=useState(false);
+  const [mapFilter,setMapFilter]=useState<"all"|"flight"|"stopped"|"ground"|"ready">("all");
+  const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const [themeReady,setThemeReady]=useState(false);
   const [mobileNav,setMobileNav]=useState(false);
-  const [profileName,setProfileName]=useState("Infinite Flight Pilot");
-  const [profileRole,setProfileRole]=useState<number|null>(null);
-  const [discordUserId,setDiscordUserId]=useState("");
-  const [discordUsername,setDiscordUsername]=useState("");
-  const [profileSaving,setProfileSaving]=useState(false);
-  const [profileNotice,setProfileNotice]=useState("");
-  const [profileOpen,setProfileOpen]=useState(false);
   const [query,setQuery]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -152,6 +149,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
   const [galleryFile,setGalleryFile]=useState<File|null>(null);
 
   const canManage=Boolean(organization&&(organization.role===1||organization.role===2));
+  const resolvedTheme=theme==="system"?(systemDark?"dark":"light"):theme;
   const navigatePage=useCallback((page:Tab)=>{
     setActive(page);
     setMobileNav(false);
@@ -222,11 +220,10 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
   const selectedPhotos=selectedAircraft?(gallery?.aircraft?.[selectedAircraft.registration]?.photos||[]).filter(photo=>photo.isVisible).sort((a,b)=>a.displayOrder-b.displayOrder):[];
 
   useEffect(()=>{
-    try{
-      const saved=window.localStorage.getItem("vb-theme");
-      if(saved==="light"||saved==="dark")setTheme(saved);
-    }catch{}
-    setThemeReady(true);
+    try{const saved=window.localStorage.getItem("vb-theme");if(saved==="light"||saved==="dark"||saved==="system")setTheme(saved as "system"|"light"|"dark");}catch{}
+    const media=window.matchMedia("(prefers-color-scheme: dark)");
+    const update=()=>setSystemDark(media.matches);update();media.addEventListener("change",update);
+    setThemeReady(true);return()=>media.removeEventListener("change",update);
   },[]);
 
   useEffect(()=>{
@@ -248,8 +245,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
       sharedWorkspaceSnapshot={organization:data.organization||null,aircraft:data.aircraft||[],members:data.members||[],schedules:data.schedules||[],refreshedAt:Number(data.refreshedAt||Date.now())};
       setOrganization(data.organization||null);setAircraft(data.aircraft||[]);setMembers(data.members||[]);setSchedules(data.schedules||[]);setAircraftTypes(data.aircraftTypes||[]);setPositions(data.positions||{});setGallery(data.gallery||null);setSnapshotData(data as UnifiedSnapshot);
       const profile=data.profile||{};
-      sharedProfile={username:profile.username||undefined,role:profile.role??undefined,discordUserId:profile.discordUserId||"",discordUsername:profile.discordUsername||""};
-      if(profile.username)setProfileName(profile.username);if(typeof profile.role==="number")setProfileRole(profile.role);setDiscordUserId(profile.discordUserId||"");setDiscordUsername(profile.discordUsername||"");
+      if(profile.username)
       setAuth("signed-in");
     }catch(e){
       setAuth("signed-in");
@@ -277,7 +273,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     mapHasFitted.current=false;
     const map=new maplibregl.Map({
       container:mapContainer.current,
-      style:theme==="dark"?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/positron",
+      style:resolvedTheme==="dark"?"https://tiles.openfreemap.org/styles/dark":"https://tiles.openfreemap.org/styles/positron",
       center:[75,25],zoom:3,attributionControl:{compact:true}
     });
     map.addControl(new maplibregl.NavigationControl({showCompass:true}),"top-right");
@@ -285,18 +281,17 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     map.on("style.load",()=>{for(const layer of map.getStyle().layers||[]){if(/country|admin[_-]?0/i.test(layer.id))try{map.setLayoutProperty(layer.id,"visibility","none");}catch{}}});
     map.on("load",()=>{
       const points=Object.values(positions).filter(p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude));
-      if(points.length>1){
-        const bounds=new maplibregl.LngLatBounds();
-        points.forEach(p=>bounds.extend([p.longitude,p.latitude]));
-        map.fitBounds(bounds,{padding:70,maxZoom:6});
-      }else if(points.length===1)map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});
-      for(const [icao,point] of Object.entries(snapshotData.airportPoints||{}) as [string,{latitude:number;longitude:number}][]){
-        const element=document.createElement("div");element.className="vb-hub-marker";element.title=icao;element.style.backgroundImage="url("+BRAND_LOGO_URL+")";
-        const hub=new maplibregl.Marker({element,anchor:"bottom"}).setLngLat([point.longitude,point.latitude]).addTo(map);hubMarkerRefs.current.push(hub);
+      const bounds=new maplibregl.LngLatBounds();
+      points.forEach(p=>bounds.extend([p.longitude,p.latitude]));
+      JETBLUE_HUBS.forEach(hub=>bounds.extend([hub.longitude,hub.latitude]));
+      if(points.length||JETBLUE_HUBS.length){map.fitBounds(bounds,{padding:70,maxZoom:4});mapHasFitted.current=true;}
+      for(const hubData of JETBLUE_HUBS){
+        const element=document.createElement("div");element.className="vb-hub-marker";element.title=hubData.name+" · "+hubData.icao;element.style.backgroundImage="url("+BRAND_LOGO_URL+")";
+        const hub=new maplibregl.Marker({element,anchor:"bottom"}).setLngLat([hubData.longitude,hubData.latitude]).addTo(map);hubMarkerRefs.current.push(hub);
       }
     });
     return()=>{markerRefs.current.forEach(marker=>marker.remove());markerRefs.current=[];hubMarkerRefs.current.forEach(marker=>marker.remove());hubMarkerRefs.current=[];map.remove();mapRef.current=null;};
-  },[active,theme,organization,schedules,positions,snapshotData.airportPoints]);
+  },[active,resolvedTheme,organization,schedules,positions]);
 
   useEffect(()=>{
     const map=mapRef.current;
@@ -305,12 +300,17 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     markerRefs.current=[];
     for(const aircraftItem of aircraft){
       const position=positions[aircraftItem.id];
-      if(!position||!Number.isFinite(position.latitude)||!Number.isFinite(position.longitude))continue;
-      const stale=(position.state===1||position.state===4)&&Boolean(position.updatedAt)&&Date.now()-new Date(position.updatedAt).getTime()>18*60*60*1000;
+      if(aircraftItem.visibility===2||!position||!Number.isFinite(position.latitude)||!Number.isFinite(position.longitude)||(position.updatedAt&&Date.now()-new Date(position.updatedAt).getTime()>12*60*60*1000))continue;
+      const candidates=schedules.filter(s=>s.aircraftId===aircraftItem.id&&s.status===1);
+      const timed=candidates.filter(s=>!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=Date.now()).sort((a,b)=>new Date(a.scheduledDepartureUtc).getTime()-new Date(b.scheduledDepartureUtc).getTime())[0];
+      const nextSchedule=timed||candidates.find(s=>s.isTimeless);
+      const ready=position.state===1&&Boolean(nextSchedule&&(!nextSchedule.crew||nextSchedule.crew.length===0));
+      if(mapFilter==="flight"&&position.state!==2)continue;
+      if(mapFilter==="stopped"&&position.state!==4)continue;
+      if(mapFilter==="ground"&&position.state!==1)continue;
+      if(mapFilter==="ready"&&!ready)continue;
       let color:string;
-      if(aircraftItem.visibility===2)color="#ef4444";
-      else if(stale)color="#b28a18";
-      else if(position.state===2)color="#25b96b";
+      if(position.state===2)color="#25b96b";
       else if(position.state===4)color="#8b5cf6";
       else if(position.state===1)color="#3b82f6";
       else continue;
@@ -339,7 +339,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
       if(points.length>1){const bounds=new maplibregl.LngLatBounds();points.forEach(p=>bounds.extend([p.longitude,p.latitude]));map.fitBounds(bounds,{padding:70,maxZoom:6});mapHasFitted.current=true;}
       else if(points.length===1){map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});mapHasFitted.current=true;}
     }
-  },[aircraft,positions]);
+  },[active,aircraft,positions,mapFilter,schedules]);
 
   useEffect(()=>{if(selectedAircraft)setPhotoIndex(0);},[selectedAircraft]);
 
@@ -409,23 +409,8 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     finally{setGalleryLoading(false);}
   }
 
-  async function saveDiscordProfile(event:FormEvent){
-    event.preventDefault();setProfileSaving(true);setProfileNotice("");setError("");
-    try{const response=await fetch("/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({discordUserId,discordUsername}),credentials:"same-origin"});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Could not save Discord profile.");updateCachedPilotProfile({discordUserId,discordUsername});sharedProfile={...(sharedProfile||{}),discordUserId,discordUsername};setProfileNotice("Discord account saved.");}
-    catch(e){setError(e instanceof Error?e.message:"Could not save Discord profile.");}
-    finally{setProfileSaving(false);}
-  }
 
   async function refresh(forceSnapshot=false,invalidateIFCache=false){await loadOrganization(forceSnapshot,invalidateIFCache);}
-  async function signOut(){
-    setBusy(true);setError("");
-    try{
-      const response=await fetch("/api/auth/if/logout",{method:"POST",credentials:"same-origin",cache:"no-store"});
-      if(!response.ok)throw new Error("Infinite Flight sign out failed. Please try again.");
-      sharedAuthState="signed-out";sharedAuthCheckedAt=Date.now();sharedProfile=null;sharedWorkspaceSnapshot=null;sharedSnapshotData=null;for(const key of Object.keys(sharedPositions))delete sharedPositions[key];setAuth("signed-out");setOrganization(null);setAircraft([]);setMembers([]);setSchedules([]);setPositions({});setSelectedAircraft(null);setFlightHistory([]);
-    }catch(e){setError(e instanceof Error?e.message:"Could not sign out of Infinite Flight.");}
-    finally{setBusy(false);}
-  }
   async function createSchedule(event:FormEvent){
     event.preventDefault();if(!canManage||!aircraftId)return;
     const selected=aircraft.find(item=>item.id===aircraftId);
@@ -466,7 +451,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     finally{setBusy(false);}
   }
   const workspaceValue={
-    active,refreshWorkspace:refresh,organization,snapshotData,aircraft,aircraftTypes,members,schedules,liveSchedules,positions,selectedAircraft,
+    active,mapFilter,setMapFilter,refreshWorkspace:refresh,organization,snapshotData,aircraft,aircraftTypes,members,schedules,liveSchedules,positions,selectedAircraft,
     selectedPosition,selectedActiveSchedule,selectedNextSchedule,selectedPhotos,photoIndex,
     routeProgress,parkedAirport,flightHistory,canManage,query,setQuery,visibleAircraft,
     mapContainer,setSelectedAircraft,navigatePage,statusName,dateTime,aircraftCategory,
@@ -515,11 +500,10 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     </footer>
   </main>;
 
-  return <div className="app-frame" data-theme={theme}>
+  return <div className={"app-frame"+(sidebarCollapsed?" sidebar-collapsed":"")} data-theme={resolvedTheme}>
     <OnboardingGate initialProfile={snapshotData.profile||null}/>
     <aside className={`sidebar ${mobileNav?"open":""}`}>
       <div className="brand"><Image src={BRAND_LOGO_URL} alt={BRAND_NAME} className="brand-logo" priority/><span>{BRAND_NAME.toUpperCase()}<small>{BRAND_TAGLINE.toUpperCase()}</small></span><button className="icon-button mobile-close" onClick={()=>setMobileNav(false)} aria-label="Close menu"><X size={18}/></button></div>
-      <button className="user-row sidebar-account sidebar-profile-button" onClick={()=>setProfileOpen(true)}><div className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</div><span><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):organization?roleName(organization.role):"Member"}</small></span><UserRoundCog size={16}/></button>
       <div className="sidebar-section">
         <p className="nav-caption">PILOT</p>
         <nav>
@@ -536,10 +520,9 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     </aside>
     {mobileNav&&<button className="mobile-scrim" onClick={()=>setMobileNav(false)} aria-label="Close navigation"/>}
     <main className="main-area">
-      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={()=>setMobileNav(true)} aria-label="Open menu"><Menu size={19}/></button><a className="topbar-brand-button" href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer" aria-label="Visit Veyro on the Infinite Flight Community" title="Veyro · Infinite Flight Community"><Image src={veyroLiveLogo} alt="Veyro Live" priority/></a></div><div className="topbar-actions"><button className="icon-button" onClick={()=>void refresh(true)} aria-label="Refresh Infinite Flight data" title="Refresh"><RefreshCw size={16}/></button><button className={`theme-switch ${theme}`} onClick={()=>setTheme(theme==="light"?"dark":"light")} aria-label={`Switch to ${theme==="light"?"dark":"light"} theme`} aria-pressed={theme==="dark"} title={`Switch to ${theme==="light"?"dark":"light"} theme`}><span className="theme-switch-copy"><span className="theme-switch-icon">{theme==="light"?<Sun size={15}/>:<Moon size={15}/>}</span></span><span className="theme-switch-track" aria-hidden="true"><span className="theme-switch-thumb"/></span></button></div></header>
-      {profileOpen&&<><button className="profile-popover-backdrop" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}/><div className="profile-popover"><button className="profile-popover-close" aria-label="Close profile menu" onClick={()=>setProfileOpen(false)}><X size={16}/></button><div className="profile-popover-head"><span className="avatar">{(profileName||"IF").slice(0,2).toUpperCase()}</span><div><b>{profileName}</b><small>{profileRole!==null?roleName(profileRole):`${BRAND_NAME} member`}</small></div></div><form className="profile-link-form" onSubmit={saveDiscordProfile}><label>Discord User ID<input required inputMode="numeric" pattern="[0-9]{17,20}" value={discordUserId} onChange={event=>setDiscordUserId(event.target.value)} placeholder="17–20 digit Discord ID"/></label><label>Discord username<input value={discordUsername} onChange={event=>setDiscordUsername(event.target.value)} placeholder="@username"/></label><button className="primary-button" type="submit" disabled={profileSaving}>{profileSaving?"Saving…":"Save Discord account"}</button>{profileNotice&&<small className="profile-inline-notice">{profileNotice}</small>}</form><button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button></div></>}
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" onClick={()=>{if(window.matchMedia("(max-width:720px)").matches)setMobileNav(true);else setSidebarCollapsed(value=>!value);}} aria-label="Toggle sidebar"><Menu size={19}/></button><a className="topbar-brand-button" href="https://community.infiniteflight.com/t/veyro-pilot-and-atc-analytics-for-infinite-flight/1294083" target="_blank" rel="noopener noreferrer" aria-label="Visit Veyro on the Infinite Flight Community"><Image src={veyroLiveLogo} alt="Veyro Live" priority/></a></div><div className="topbar-actions"><select className="theme-select" aria-label="Theme" value={theme} onChange={event=>setTheme(event.target.value as "system"|"dark"|"light")}><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select><button className="profile-nav-button" onClick={()=>navigatePage("Profile")} aria-label="Open profile" title="Profile"><UserRound size={18}/></button></div></header>
       <div className="content">
-        <div className="page-heading"><div><p className="eyebrow">{BRAND_NAME.toUpperCase()} · INFINITE FLIGHT LIVE</p><h1>{active==="Admin Schedules"?"Schedules":active==="Edit Schedules"?"Edit Schedules":active}</h1><p className="muted">{active==="Home"?`Your ${BRAND_NAME} operations overview and live fleet picture.`:active==="Schedules"?`Explore published ${BRAND_NAME} schedules and available crew positions.`:active==="My Flights"?"Your flight activity, crew assignments and booked upcoming legs.":active==="Organisation Dock"?"Your organisation profile, airline information and operational reference.":active==="Admin Schedules"?"Publish schedules and operate schedule automations.":active==="Edit Schedules"?"Advanced editing, flight plans, crew assignments and aircraft schedule sequencing.":active==="Integrations"?"Configure Discord connections, channels and automated operational messages.":active==="Applications"?"Review pilot applications and approve eligible Infinite Flight usernames.":active==="User Management"?"Manage approved app accounts and the wider organisation pilot directory.":active==="Crew Management"?"Manage live crew assignments, pilot membership and booking requests.":active==="Pilot Profiles"?"Review your pilot record, flight assignments and crew activity.":active==="Fleet Management"?"Maintain aircraft availability, maintenance history and internal notes.":active==="Feature Selection"?"Enable or disable optional premium organisation features.":"Aircraft flight history."}</p></div><div className="heading-actions"><span className="date-chip"><CalendarDays size={15}/>{new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date())}</span></div></div>
+        {active!=="Home"&&<div className="page-heading"><div><p className="eyebrow">{BRAND_NAME.toUpperCase()} · INFINITE FLIGHT LIVE</p><h1>{active==="Admin Schedules"?"Schedules":active==="Edit Schedules"?"Edit Schedules":active}</h1><p className="muted">{active==="Schedules"?`Explore published ${BRAND_NAME} schedules and available crew positions.`:active==="My Flights"?"Your flight activity, crew assignments and booked upcoming legs.":active==="Organisation Dock"?"Your organisation profile, airline information and operational reference.":active==="Admin Schedules"?"Publish schedules and operate schedule automations.":active==="Edit Schedules"?"Advanced editing, flight plans, crew assignments and aircraft schedule sequencing.":active==="Integrations"?"Configure Discord connections, channels and automated operational messages.":active==="Applications"?"Review pilot applications and approve eligible Infinite Flight usernames.":active==="User Management"?"Manage approved app accounts and the wider organisation pilot directory.":active==="Crew Management"?"Manage live crew assignments, pilot membership and booking requests.":active==="Pilot Profiles"?"Review your pilot record, flight assignments and crew activity.":active==="Fleet Management"?"Maintain aircraft availability, maintenance history and internal notes.":active==="Feature Selection"?"Enable or disable optional premium organisation features." :active==="Profile"?"Your pilot identity and linked Discord account.":"Aircraft flight history."}</p></div></div>}
         {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="form-success" role="status">{notice}</p>}
         {!organization&&<section className="section-card"><div className="empty-state"><span className="empty-icon"><Compass size={20}/></span><b>{BRAND_NAME} workspace unavailable</b><p>This Infinite Flight account could not access the configured {BRAND_NAME} organisation. Confirm that your account is a member and has the required API permissions, then try again.</p><button className="outline-button" onClick={()=>void loadOrganization()} disabled={busy}>{busy?"Connecting…":"Retry connection"}</button></div></section>}
         {organization&&<WorkspaceProvider value={workspaceValue}>
@@ -557,6 +540,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
           {active==="Crew Management"&&<CrewManagementPage/>}
           {active==="Pilot Profiles"&&<PilotProfilesPage/>}
           {active==="Fleet Management"&&<FleetManagementPage/>}
+          {active==="Profile"&&<ProfilePage/>}
         </WorkspaceProvider>}
         <footer className="footer"><span>© {new Date().getFullYear()} {BRAND_NAME}</span><span className="dashboard-powered"><span>Powered by</span><Image src={veyroLiveLogo} alt="Veyro" className="dashboard-veyro-logo"/></span><span>Infinite Flight Public API v3 · Live data</span></footer>
       </div>
