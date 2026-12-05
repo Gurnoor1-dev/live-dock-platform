@@ -25,6 +25,8 @@ type WorkspaceSnapshotData={airports:Airport[];airportPoints:Record<string,{lati
 
 export interface WorkspaceContextValue {
   active:string;
+  mapFilter:"all"|"flight"|"stopped"|"ground"|"ready";
+  setMapFilter:Dispatch<SetStateAction<"all"|"flight"|"stopped"|"ground"|"ready">>;
   refreshWorkspace:(forceSnapshot?:boolean,invalidateIFCache?:boolean)=>Promise<void>;
   organization:Organization|null;
   snapshotData:WorkspaceSnapshotData;
