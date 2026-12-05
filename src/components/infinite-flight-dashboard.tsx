@@ -340,7 +340,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
       if(points.length>1){const bounds=new maplibregl.LngLatBounds();points.forEach(p=>bounds.extend([p.longitude,p.latitude]));map.fitBounds(bounds,{padding:70,maxZoom:6});mapHasFitted.current=true;}
       else if(points.length===1){map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});mapHasFitted.current=true;}
     }
-  },[aircraft,positions,mapFilter,schedules]);
+  },[active,aircraft,positions,mapFilter,schedules]);
 
   useEffect(()=>{if(selectedAircraft)setPhotoIndex(0);},[selectedAircraft]);
 
