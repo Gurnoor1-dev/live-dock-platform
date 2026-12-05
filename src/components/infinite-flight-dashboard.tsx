@@ -281,11 +281,10 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     map.on("style.load",()=>{for(const layer of map.getStyle().layers||[]){if(/country|admin[_-]?0/i.test(layer.id))try{map.setLayoutProperty(layer.id,"visibility","none");}catch{}}});
     map.on("load",()=>{
       const points=Object.values(positions).filter(p=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude));
-      if(points.length>1){
-        const bounds=new maplibregl.LngLatBounds();
-        points.forEach(p=>bounds.extend([p.longitude,p.latitude]));
-        map.fitBounds(bounds,{padding:70,maxZoom:6});
-      }else if(points.length===1)map.flyTo({center:[points[0].longitude,points[0].latitude],zoom:5});
+      const bounds=new maplibregl.LngLatBounds();
+      points.forEach(p=>bounds.extend([p.longitude,p.latitude]));
+      JETBLUE_HUBS.forEach(hub=>bounds.extend([hub.longitude,hub.latitude]));
+      if(points.length||JETBLUE_HUBS.length){map.fitBounds(bounds,{padding:70,maxZoom:4});mapHasFitted.current=true;}
       for(const hubData of JETBLUE_HUBS){
         const element=document.createElement("div");element.className="vb-hub-marker";element.title=hubData.name+" · "+hubData.icao;element.style.backgroundImage="url("+BRAND_LOGO_URL+")";
         const hub=new maplibregl.Marker({element,anchor:"bottom"}).setLngLat([hubData.longitude,hubData.latitude]).addTo(map);hubMarkerRefs.current.push(hub);
