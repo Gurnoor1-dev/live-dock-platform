@@ -39,11 +39,11 @@ export function HomePage(){
   return Boolean(next&&(!next.crew||next.crew.length===0));
  }).map(a=>a.id)),[aircraft,positions,schedules,clockNow]);
  const total=aircraft.length,readyCount=readyIds.size;
- const updatedAt=snapshotData.refreshedAt?new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",timeZoneName:"short"}).format(new Date(snapshotData.refreshedAt)):"—";
+ const updatedAt=snapshotData.refreshedAt?new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"}).format(new Date(snapshotData.refreshedAt)):"—";
  const percent=(n:number)=>total?(n/total*100)+"%":"0%";
  const filters:{id:Filter;label:string;value:number;detail:string}[]=[
   {id:"all",label:"All aircraft",value:total,detail:serviceAircraft.length+" in service · "+hangaredAircraft.length+" in virtual hangars"},
-  {id:"flight",label:"Inflight airplanes",value:flying.length+stopped.length,detail:flying.length+" flying · "+stopped.length+" stopped"},
+  {id:"flight",label:"Inflight airplanes",value:flying.length,detail:flying.length+" flying · "+stopped.length+" stopped"},
   {id:"ground",label:"On ground",value:onGround.length,detail:"Aircraft currently on the ground"},
   {id:"ready",label:"Ready to fly",value:readyCount,detail:"On ground · next leg has no pilot"}
  ];
