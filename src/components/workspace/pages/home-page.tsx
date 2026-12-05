@@ -40,7 +40,7 @@ export function HomePage(){
  const percent=(n:number)=>total?(n/total*100)+"%":"0%";
  const filters:{id:Filter;label:string;value:number;detail:string}[]=[
   {id:"all",label:"All aircraft",value:total,detail:serviceAircraft.length+" in service · "+hangaredAircraft.length+" in virtual hangars"},
-  {id:"flight",label:"In flight",value:flying.length+stopped.length,detail:flying.length+" flying · "+stopped.length+" stopped"},
+  {id:"flight",label:"Inflight airplanes",value:flying.length+stopped.length,detail:flying.length+" flying · "+stopped.length+" stopped"},
   {id:"ground",label:"On ground",value:onGround.length,detail:"Aircraft currently on the ground"},
   {id:"ready",label:"Ready to fly",value:readyCount,detail:"On ground · next leg has no pilot"}
  ];
