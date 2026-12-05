@@ -301,7 +301,9 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     for(const aircraftItem of aircraft){
       const position=positions[aircraftItem.id];
       if(aircraftItem.visibility===2||!position||!Number.isFinite(position.latitude)||!Number.isFinite(position.longitude))continue;
-      const nextSchedule=schedules.filter(s=>s.aircraftId===aircraftItem.id&&s.status===1&&!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=Date.now()).sort((a,b)=>new Date(a.scheduledDepartureUtc).getTime()-new Date(b.scheduledDepartureUtc).getTime())[0];
+      const candidates=schedules.filter(s=>s.aircraftId===aircraftItem.id&&s.status===1);
+      const timed=candidates.filter(s=>!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=Date.now()).sort((a,b)=>new Date(a.scheduledDepartureUtc).getTime()-new Date(b.scheduledDepartureUtc).getTime())[0];
+      const nextSchedule=timed||candidates.find(s=>s.isTimeless);
       const ready=position.state===1&&Boolean(nextSchedule&&(!nextSchedule.crew||nextSchedule.crew.length===0));
       if(mapFilter==="flight"&&position.state!==2)continue;
       if(mapFilter==="stopped"&&position.state!==4)continue;
