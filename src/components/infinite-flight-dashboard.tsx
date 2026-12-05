@@ -300,7 +300,7 @@ export function InfiniteFlightDashboard({initialPage="Home"}:{initialPage?:Tab}=
     markerRefs.current=[];
     for(const aircraftItem of aircraft){
       const position=positions[aircraftItem.id];
-      if(aircraftItem.visibility===2||!position||!Number.isFinite(position.latitude)||!Number.isFinite(position.longitude))continue;
+      if(aircraftItem.visibility===2||!position||!Number.isFinite(position.latitude)||!Number.isFinite(position.longitude)||(position.updatedAt&&Date.now()-new Date(position.updatedAt).getTime()>12*60*60*1000))continue;
       const candidates=schedules.filter(s=>s.aircraftId===aircraftItem.id&&s.status===1);
       const timed=candidates.filter(s=>!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=Date.now()).sort((a,b)=>new Date(a.scheduledDepartureUtc).getTime()-new Date(b.scheduledDepartureUtc).getTime())[0];
       const nextSchedule=timed||candidates.find(s=>s.isTimeless);
