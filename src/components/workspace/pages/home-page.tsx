@@ -32,9 +32,9 @@ export function HomePage(){
  const onGround=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===1);
  const readyIds=useMemo(()=>new Set(aircraft.filter(a=>{
   if(a.visibility===2||positions[a.id]?.state!==1)return false;
-  const next=schedules.filter(s=>s.aircraftId===a.id&&s.status===1&&!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=Date.now()).sort((x,y)=>new Date(x.scheduledDepartureUtc).getTime()-new Date(y.scheduledDepartureUtc).getTime())[0];
+  const next=schedules.filter(s=>s.aircraftId===a.id&&s.status===1&&!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=clockNow).sort((x,y)=>new Date(x.scheduledDepartureUtc).getTime()-new Date(y.scheduledDepartureUtc).getTime())[0];
   return Boolean(next&&(!next.crew||next.crew.length===0));
- }).map(a=>a.id)),[aircraft,positions,schedules]);
+ }).map(a=>a.id)),[aircraft,positions,schedules,clockNow]);
  const total=aircraft.length,readyCount=readyIds.size;
  const updatedAt=snapshotData.refreshedAt?new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",timeZoneName:"short"}).format(new Date(snapshotData.refreshedAt)):"—";
  const percent=(n:number)=>total?(n/total*100)+"%":"0%";
