@@ -4,11 +4,12 @@ import { Plane,X,ArrowRight,Clock3,Gauge,Navigation,Activity,Users } from "lucid
 import { useWorkspace } from "../workspace-context";
 import { aircraftImages } from "@/lib/aircraft-images.generated";
 type Filter="all"|"flight"|"stopped"|"ground"|"ready";
+function freshPosition(pos:{updatedAt?:string}|undefined,now:number){return !pos?.updatedAt||!now||now-new Date(pos.updatedAt).getTime()<=12*60*60*1000;}
 function aircraftStatus(item:{visibility:number},pos:{state:number;updatedAt?:string}|undefined,now:number){
  if(item.visibility===2)return {label:"Virtual hangar",tone:"hangared"};
  if(!pos)return {label:"Position unavailable",tone:"offline"};
  const age=pos.updatedAt&&now?now-new Date(pos.updatedAt).getTime():0;
- if((pos.state===1||pos.state===4)&&age>12*60*60*1000)return {label:"Inactive position",tone:"offline"};
+ if(age>12*60*60*1000)return {label:"Inactive position",tone:"offline"};
  if(pos.state===2)return {label:"In flight",tone:"flight"};
  if(pos.state===4)return {label:"Stopped",tone:"stopped"};
  if(pos.state===1)return {label:"On ground",tone:"ground"};
@@ -27,11 +28,11 @@ export function HomePage(){
  const status=selectedAircraft?aircraftStatus(selectedAircraft,selectedPosition,clockNow):null;
  const serviceAircraft=aircraft.filter(a=>a.status===0&&a.visibility!==2);
  const hangaredAircraft=aircraft.filter(a=>a.visibility===2);
- const flying=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===2);
- const stopped=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===4);
- const onGround=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===1);
+ const flying=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===2&&freshPosition(positions[a.id],clockNow));
+ const stopped=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===4&&freshPosition(positions[a.id],clockNow));
+ const onGround=aircraft.filter(a=>a.visibility!==2&&positions[a.id]?.state===1&&freshPosition(positions[a.id],clockNow));
  const readyIds=useMemo(()=>new Set(aircraft.filter(a=>{
-  if(a.visibility===2||positions[a.id]?.state!==1)return false;
+  if(a.visibility===2||positions[a.id]?.state!==1||!freshPosition(positions[a.id],clockNow))return false;
   const candidates=schedules.filter(s=>s.aircraftId===a.id&&s.status===1);
   const timed=candidates.filter(s=>!s.isTimeless&&new Date(s.scheduledDepartureUtc).getTime()>=clockNow).sort((x,y)=>new Date(x.scheduledDepartureUtc).getTime()-new Date(y.scheduledDepartureUtc).getTime())[0];
   const next=timed||candidates.find(s=>s.isTimeless);
